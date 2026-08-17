@@ -254,6 +254,10 @@ module Redmine
                   :caption => :label_role_and_permissions,
                   :icon => 'roles',
                   :html => {:class => 'icon icon-roles'}
+        menu.push :access_tokens, {:controller => 'access_tokens'},
+                  :caption => :label_access_token_plural,
+                  :icon => 'key',
+                  :html => {:class => 'icon icon-access-tokens'}
         menu.push :trackers, {:controller => 'trackers'},
                   :caption => :label_tracker_plural,
                   :icon => 'issue',
