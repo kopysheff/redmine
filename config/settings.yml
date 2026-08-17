@@ -336,6 +336,10 @@ rest_api_enabled:
 jsonp_enabled:
   default: 0
   security_notifications: 1
+pat_max_lifetime_days:
+  format: int
+  default: 0
+  security_notifications: 1
 default_notification_option:
   default: 'only_assigned'
 emails_header:
