@@ -66,6 +66,23 @@ class SettingsControllerTest < Redmine::ControllerTest
     assert_response :success
   end
 
+  def test_get_edit_api_tab_should_show_pat_max_lifetime_days_field
+    get :edit, :params => {:tab => 'api'}
+    assert_response :success
+
+    assert_select 'input[name=?]', 'settings[pat_max_lifetime_days]'
+  end
+
+  def test_post_edit_api
+    post :edit, :params => {
+      :settings => {
+        :pat_max_lifetime_days => '90'
+      }
+    }
+    assert_redirected_to '/settings'
+    assert_equal 90, Setting.pat_max_lifetime_days.to_i
+  end
+
   def test_post_edit_notifications
     post :edit, :params => {
       :settings => {
