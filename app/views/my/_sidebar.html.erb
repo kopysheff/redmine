@@ -45,4 +45,7 @@
   (<%= link_to l(:button_reset), my_api_key_path, :method => :post %>)
   </p>
 </div>
+
+<h4><%= l(:label_access_token_plural) %></h4>
+<p><%= link_to l(:label_access_token_plural), personal_access_tokens_path %></p>
 <% end %>

@@ -1,0 +1,14 @@
+<%= title [l(:label_my_account), my_account_path], [l(:label_access_token_plural), personal_access_tokens_path], l(:label_access_token_new) %>
+
+<%= labelled_form_for @token, :url => personal_access_tokens_path do |f| %>
+<%= error_messages_for 'token' %>
+<div class="box tabular">
+<p><%= f.text_field :name, :required => true %></p>
+<p><%= f.date_field :expires_on, :required => true %><%= calendar_for('personal_access_token_expires_on') %></p>
+</div>
+<%= submit_tag l(:button_create) %>
+<% end %>
+
+<% content_for :sidebar do %>
+<%= render :partial => 'my/sidebar' %>
+<% end %>

@@ -1,0 +1,15 @@
+<%= title [l(:label_my_account), my_account_path], [l(:label_access_token_plural), personal_access_tokens_path], @token.name %>
+
+<div class="box">
+  <p>
+    <span class="label"><%= l(:label_access_token) %>:</span>
+    <code><%= @token.plaintext_value %></code>
+  </p>
+  <p><strong><%= l(:text_access_token_value_shown_once) %></strong></p>
+</div>
+
+<p><%= link_to l(:button_back), personal_access_tokens_path %></p>
+
+<% content_for :sidebar do %>
+<%= render :partial => 'my/sidebar' %>
+<% end %>

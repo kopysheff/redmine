@@ -129,8 +129,18 @@ class ApplicationController < ActionController::Base
     end
     if user.nil? && Setting.rest_api_enabled? && accept_api_auth?
       if (key = api_key_from_request)
-        # Use API key
-        user = User.find_by_api_key(key)
+        if key.start_with?(PersonalAccessToken::PAT_TOKEN_PREFIX)
+          # Use personal access token
+          pat = PersonalAccessToken.find_active_by_plaintext(key)
+          if pat && pat.user.active?
+            user = pat.user
+            user.current_personal_access_token = pat
+            pat.touch_last_used!
+          end
+        else
+          # Use legacy API key
+          user = User.find_by_api_key(key)
+        end
       elsif access_token = Doorkeeper.authenticate(request)
         # Oauth
         if access_token.accessible?

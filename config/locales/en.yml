@@ -179,6 +179,7 @@ en:
   notice_email_error: "An error occurred while sending mail (%{value})"
   notice_feeds_access_key_reseted: Your Atom access key was reset.
   notice_api_access_key_reseted: Your API access key was reset.
+  notice_access_token_revoked: The access token was revoked.
   notice_failed_to_save_issues: "Failed to save %{count} issue(s) on %{total} selected: %{ids}."
   notice_failed_to_save_time_entries: "Failed to save %{count} time entrie(s) on %{total} selected: %{ids}."
   notice_failed_to_save_members: "Failed to save member(s): %{errors}."
@@ -275,6 +276,8 @@ en:
   mail_body_security_notification_remove: "%{field} %{value} was removed."
   mail_body_security_notification_notify_enabled: "Email address %{value} now receives notifications."
   mail_body_security_notification_notify_disabled: "Email address %{value} no longer receives notifications."
+  mail_body_security_notification_pat_add: "%{field} %{value} was created."
+  mail_body_security_notification_pat_revoke: "%{field} %{value} was revoked."
   mail_body_settings_updated: "The following settings were changed:"
   mail_body_password_updated: "Your password has been changed."
   mail_destroy_project_failed: Project %{value} could not be deleted.
@@ -330,6 +333,10 @@ en:
   field_mail_notification: Email notifications
   field_admin: Administrator
   field_last_login_on: Last sign in
+  field_expires_on: Expires on
+  field_last_used_on: Last used
+  field_revoked_on: Revoked on
+  field_personal_access_token: Access token
   field_passwd_changed_on: Password last changed
   field_language: Language
   field_effective_date: Due date
@@ -506,6 +513,7 @@ en:
   setting_thumbnails_size: Thumbnails size (in pixels)
   setting_non_working_week_days: Non-working days
   setting_jsonp_enabled: Enable JSONP support
+  setting_pat_max_lifetime_days: Maximum lifetime of personal access tokens in days (0 means no limit)
   setting_default_projects_tracker_ids: Default trackers for new projects
   setting_mail_handler_excluded_filenames: Exclude attachments by name
   setting_force_default_language_for_anonymous: Force default language for anonymous users
@@ -1030,6 +1038,12 @@ en:
   label_api_access_key: API access key
   label_missing_api_access_key: Missing an API access key
   label_api_access_key_created_on: "API access key created %{value} ago"
+  label_access_token: Access token
+  label_access_token_plural: Access tokens
+  label_access_token_new: New access token
+  label_access_token_active: Active
+  label_access_token_expired: Expired
+  label_access_token_revoked: Revoked
   label_profile: Profile
   label_subtask: Subtask
   label_subtask_plural: Subtasks
@@ -1215,6 +1229,7 @@ en:
   button_archive: Archive
   button_unarchive: Unarchive
   button_reset: Reset
+  button_revoke: Revoke
   button_rename: Rename
   button_change_password: Change password
   button_copy: Copy
@@ -1277,6 +1292,7 @@ en:
   text_users_bulk_destroy_confirm: 'To confirm, please enter "%{yes}" below.'
   text_workflow_edit: Select a role and a tracker to edit the workflow
   text_are_you_sure: Are you sure?
+  text_access_token_value_shown_once: Make sure to copy your new access token now. You won't be able to see it again.
   text_journal_changed: "%{label} changed from %{old} to %{new}"
   text_journal_changed_no_detail: "%{label} updated"
   text_journal_set_to: "%{label} set to %{value}"

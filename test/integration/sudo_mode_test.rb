@@ -239,6 +239,43 @@ class SudoModeTest < Redmine::IntegrationTest
     assert_equal 'even.newer.mail@test.com', User.find_by_login('jsmith').mail
   end
 
+  def test_create_personal_access_token
+    log_user 'jsmith', 'jsmith'
+    expire_sudo_mode!
+    get '/my/access_tokens/new'
+    assert_response :success
+
+    assert_no_difference 'PersonalAccessToken.count' do
+      post(
+        '/my/access_tokens',
+        :params => {
+          :personal_access_token => {
+            :name => 'new token',
+            :expires_on => 30.days.from_now.to_date.to_s
+          }
+        }
+      )
+    end
+    assert_response :success
+    assert_select 'h2', 'Confirm your password to continue'
+    assert_select 'form[action="/my/access_tokens"]'
+    assert_select 'input[type=hidden][name=?][value=?]', 'personal_access_token[name]', 'new token'
+
+    assert_difference 'PersonalAccessToken.count' do
+      post(
+        '/my/access_tokens',
+        :params => {
+          :personal_access_token => {
+            :name => 'new token',
+            :expires_on => 30.days.from_now.to_date.to_s
+          },
+          :sudo_password => 'jsmith'
+        }
+      )
+    end
+    assert_response :success
+  end
+
   def test_sudo_mode_should_skip_api_requests
     with_settings :rest_api_enabled => '1' do
       assert_difference('User.count') do
