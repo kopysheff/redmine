@@ -209,4 +209,52 @@ class PersonalAccessTokenTest < ActiveSupport::TestCase
 
     assert_nil ActionMailer::Base.deliveries.last
   end
+
+  def test_destroy_stale_should_remove_tokens_revoked_long_ago
+    pat = new_pat.tap(&:save!)
+    pat.revoke!(:by => @user)
+    pat.update_column(:revoked_on, (PersonalAccessToken::STALE_RETENTION + 1.day).ago)
+
+    assert_difference 'PersonalAccessToken.count', -1 do
+      PersonalAccessToken.destroy_stale
+    end
+    assert_not PersonalAccessToken.exists?(pat.id)
+  end
+
+  def test_destroy_stale_should_keep_tokens_revoked_recently
+    pat = new_pat.tap(&:save!)
+    pat.revoke!(:by => @user)
+    pat.update_column(:revoked_on, (PersonalAccessToken::STALE_RETENTION - 1.day).ago)
+
+    assert_no_difference 'PersonalAccessToken.count' do
+      PersonalAccessToken.destroy_stale
+    end
+  end
+
+  def test_destroy_stale_should_remove_tokens_expired_long_ago
+    pat = new_pat.tap(&:save!)
+    pat.update_column(:expires_on, (PersonalAccessToken::STALE_RETENTION + 1.day).ago)
+
+    assert_difference 'PersonalAccessToken.count', -1 do
+      PersonalAccessToken.destroy_stale
+    end
+    assert_not PersonalAccessToken.exists?(pat.id)
+  end
+
+  def test_destroy_stale_should_keep_tokens_expired_recently
+    pat = new_pat.tap(&:save!)
+    pat.update_column(:expires_on, (PersonalAccessToken::STALE_RETENTION - 1.day).ago)
+
+    assert_no_difference 'PersonalAccessToken.count' do
+      PersonalAccessToken.destroy_stale
+    end
+  end
+
+  def test_destroy_stale_should_keep_active_tokens
+    new_pat.tap(&:save!)
+
+    assert_no_difference 'PersonalAccessToken.count' do
+      PersonalAccessToken.destroy_stale
+    end
+  end
 end

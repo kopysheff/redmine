@@ -20,6 +20,7 @@
 class PersonalAccessToken < ApplicationRecord
   PAT_TOKEN_PREFIX = 'redmine_pat_'
   LAST_USED_THROTTLE = 15.minutes
+  STALE_RETENTION = 90.days
 
   belongs_to :user
   belongs_to :revoked_by, class_name: 'User', optional: true
@@ -73,6 +74,12 @@ class PersonalAccessToken < ApplicationRecord
 
   def self.digest_for(raw_value)
     Digest::SHA256.hexdigest(raw_value.to_s)
+  end
+
+  # Removes personal access tokens revoked or expired long enough ago that
+  # they no longer need to be kept around for audit purposes
+  def self.destroy_stale
+    where(:revoked_on => ..STALE_RETENTION.ago).or(where(:expires_on => ..STALE_RETENTION.ago)).delete_all
   end
 
   private

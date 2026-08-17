@@ -40,6 +40,13 @@ namespace :redmine do
     end
   end
 
+  namespace :personal_access_tokens do
+    desc 'Removes personal access tokens expired or revoked long enough ago.'
+    task :prune => :environment do
+      PersonalAccessToken.destroy_stale
+    end
+  end
+
   namespace :users do
     desc 'Removes registered users that have not been activated after a number of days. Use DAYS to set the number of days, defaults to 30 days.'
     task :prune => :environment do
