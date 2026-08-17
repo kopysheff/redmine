@@ -1,0 +1,50 @@
+<div class="contextual">
+<%= link_to sprite_icon('add', l(:label_access_token_new)), new_personal_access_token_path, :class => 'icon icon-add' %>
+</div>
+
+<%= title [l(:label_my_account), my_account_path], l(:label_access_token_plural) %>
+
+<% if @tokens.any? %>
+<div class="autoscroll">
+<table class="list personal-access-tokens">
+  <thead><tr>
+    <th><%= l(:field_name) %></th>
+    <th><%= l(:field_created_on) %></th>
+    <th><%= l(:field_expires_on) %></th>
+    <th><%= l(:field_last_used_on) %></th>
+    <th><%= l(:field_status) %></th>
+    <th></th>
+  </tr></thead>
+  <tbody>
+  <% @tokens.each do |token| %>
+    <tr id="personal_access_token_<%= token.id %>" class="<%= cycle('odd', 'even') %>">
+      <td class="name"><span><%= token.name %></span> <code><%= token.token_prefix %>...</code></td>
+      <td><%= format_time(token.created_on) %></td>
+      <td><%= format_date(token.expires_on) %></td>
+      <td><%= token.last_used_on ? format_time(token.last_used_on) : l(:label_none) %></td>
+      <td>
+        <% if token.revoked? %>
+          <%= l(:label_access_token_revoked) %>
+        <% elsif token.expired? %>
+          <%= l(:label_access_token_expired) %>
+        <% else %>
+          <%= l(:label_access_token_active) %>
+        <% end %>
+      </td>
+      <td class="buttons">
+        <% if token.active? %>
+          <%= delete_link personal_access_token_path(token), :button_name => l(:button_revoke) %>
+        <% end %>
+      </td>
+    </tr>
+  <% end %>
+  </tbody>
+</table>
+</div>
+<% else %>
+  <p class="nodata"><%= l(:label_no_data) %></p>
+<% end %>
+
+<% content_for :sidebar do %>
+<%= render :partial => 'my/sidebar' %>
+<% end %>
