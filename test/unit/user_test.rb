@@ -1405,6 +1405,19 @@ class UserTest < ActiveSupport::TestCase
     assert u.authorized_by_oauth?
   end
 
+  def test_current_personal_access_token_should_default_to_nil
+    u = User.find 2
+    assert_nil u.current_personal_access_token
+  end
+
+  def test_current_personal_access_token_should_be_a_transient_writable_accessor
+    u = User.find 2
+    pat = PersonalAccessToken.create!(:user => u, :name => 'test', :expires_on => 30.days.from_now)
+    u.current_personal_access_token = pat
+    assert_equal pat, u.current_personal_access_token
+    assert_nil User.find(2).current_personal_access_token
+  end
+
   def test_admin_should_be_limited_by_oauth_scope
     u = User.find_by_admin(true)
     assert u.admin?
