@@ -31,6 +31,9 @@ class PersonalAccessToken < ApplicationRecord
   validates_uniqueness_of :token_digest
   validate :validate_expires_on
 
+  after_create_commit :deliver_security_notification_create
+  after_update_commit :deliver_security_notification_revoke, :if => :saved_change_to_revoked_on?
+
   attr_reader :plaintext_value
 
   scope :active, -> {where(:revoked_on => nil).where.not(:expires_on => ..Time.current)}
@@ -92,5 +95,27 @@ class PersonalAccessToken < ApplicationRecord
     if max_lifetime_days > 0 && expires_on > max_lifetime_days.days.from_now
       errors.add(:expires_on, :too_far_in_future, :count => max_lifetime_days)
     end
+  end
+
+  # send a security notification to the user that a new personal access token was created
+  def deliver_security_notification_create
+    deliver_security_notification(:mail_body_security_notification_pat_add)
+  end
+
+  # send a security notification to the user that a personal access token was revoked
+  def deliver_security_notification_revoke
+    deliver_security_notification(:mail_body_security_notification_pat_revoke)
+  end
+
+  def deliver_security_notification(message)
+    Mailer.deliver_security_notification(
+      user,
+      User.current,
+      :message => message,
+      :field => :field_personal_access_token,
+      :value => name,
+      :title => :label_my_account,
+      :url => {:controller => 'personal_access_tokens', :action => 'index'}
+    )
   end
 end

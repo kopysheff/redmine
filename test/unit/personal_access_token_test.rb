@@ -161,4 +161,52 @@ class PersonalAccessTokenTest < ActiveSupport::TestCase
     pat.revoke!(:by => @user)
     assert_nil PersonalAccessToken.find_active_by_plaintext(pat.plaintext_value)
   end
+
+  def test_create_should_send_security_notification
+    ActionMailer::Base.deliveries.clear
+    pat = new_pat(:name => 'CI token').tap(&:save!)
+
+    mail = ActionMailer::Base.deliveries.last
+    assert_not_nil mail
+    assert mail.to.include?(@user.mail)
+    assert_mail_body_match I18n.t(:mail_body_security_notification_pat_add, :field => I18n.t(:field_personal_access_token), :value => 'CI token'), mail
+    assert_mail_body_match 'http://localhost:3000/my/access_tokens', mail
+  end
+
+  def test_revoke_should_send_security_notification
+    pat = new_pat(:name => 'CI token').tap(&:save!)
+    ActionMailer::Base.deliveries.clear
+
+    pat.revoke!(:by => @user)
+
+    mail = ActionMailer::Base.deliveries.last
+    assert_not_nil mail
+    assert mail.to.include?(@user.mail)
+    assert_mail_body_match I18n.t(:mail_body_security_notification_pat_revoke, :field => I18n.t(:field_personal_access_token), :value => 'CI token'), mail
+  end
+
+  def test_admin_revoke_should_notify_token_owner_not_the_admin
+    owner = User.find(2)
+    admin = User.find(1)
+    pat = new_pat(:user => owner, :name => 'CI token').tap(&:save!)
+    ActionMailer::Base.deliveries.clear
+
+    # mirrors AccessTokensController#destroy, which revokes as User.current
+    User.current = admin
+    pat.revoke!(:by => User.current)
+
+    mail = ActionMailer::Base.deliveries.last
+    assert_not_nil mail
+    assert mail.to.include?(owner.mail)
+    assert_not mail.to.include?(admin.mail)
+  end
+
+  def test_touch_last_used_should_not_send_security_notification
+    pat = new_pat.tap(&:save!)
+    ActionMailer::Base.deliveries.clear
+
+    pat.touch_last_used!
+
+    assert_nil ActionMailer::Base.deliveries.last
+  end
 end
